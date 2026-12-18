@@ -20,8 +20,11 @@ name = "bigcolor"
 path = "src/lib.rs"
 
 [dependencies]
+color = "0.3.3"
 regex = "1.9.1"
 lazy_static = "1.4.0"
+
+[dev-dependencies]
 peniko = "0.4.0"
 
 

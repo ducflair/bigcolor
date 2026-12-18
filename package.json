@@ -3,17 +3,19 @@
   "version": "0.0.0-development",
   "license": "MIT",
   "scripts": {
-    "test": "cargo test",
+    "test": "cargo test --locked --workspace",
     "build": "cargo build",
-    "demo": "cd demo && trunk serve --port 8252 --open"
+    "demo": "cd demo && trunk serve --port 8252 --open",
+    "release": "node scripts/release.mjs"
+  },
+  "engines": {
+    "node": ">=26.13"
   },
   "devDependencies": {
-    "@semantic-release/commit-analyzer": "13.0.1",
-    "@semantic-release/exec": "7.0.3",
-    "@semantic-release/release-notes-generator": "14.0.3",
-    "semantic-release": "24.2.3"
-  },
-  "dependencies": {
-    "@semantic-release/github": "^11.0.1"
+    "@semantic-release/commit-analyzer": "14.0.0",
+    "@semantic-release/core": "1.0.0",
+    "@semantic-release/exec": "8.0.0",
+    "@semantic-release/github": "13.0.0",
+    "@semantic-release/release-notes-generator": "15.0.1"
   }
 }
