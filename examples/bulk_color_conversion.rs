@@ -1,7 +1,7 @@
 use bigcolor::{BigColor, ColorFormat};
 use regex::Regex;
 
-// Simplified version of the converter function to test
+// Convert recognized colors embedded in text.
 fn convert_colors_in_text(text: &str, target_format: ColorFormat) -> String {
     // Create patterns for various color formats
     let color_patterns = vec![
@@ -15,8 +15,7 @@ fn convert_colors_in_text(text: &str, target_format: ColorFormat) -> String {
         // HSL colors
         r"hsl\s*\(\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)%\s*,\s*(\d+(?:\.\d+)?)%\s*\)",
         // Space-separated HSL
-        r"(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)%\s+(\d+(?:\.\d+)?)%\b",
-        r"\b(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)%\s+(\d+(?:\.\d+)?)%\b",
+        r"\b\d+(?:\.\d+)?\s+\d+(?:\.\d+)?%\s+\d+(?:\.\d+)?%\B",
     ];
     
     let mut result = text.to_string();
@@ -30,19 +29,7 @@ fn convert_colors_in_text(text: &str, target_format: ColorFormat) -> String {
             let end = offset + color_match.end();
             let color_str = &result[start..end];
             
-            // Special handling for space-separated HSL
-            let color = if pattern.contains("\\b(\\d+") && !pattern.contains("rgb") && !pattern.contains("hsl") {
-                // Convert space-separated HSL to standard HSL format
-                let caps = regex.captures(color_str).unwrap();
-                let h = caps.get(1).map_or("0", |m| m.as_str());
-                let s = caps.get(2).map_or("0", |m| m.as_str());
-                let l = caps.get(3).map_or("0", |m| m.as_str());
-                let hsl_str = format!("hsl({}, {}%, {}%)", h, s, l);
-                println!("Converting space-separated HSL '{}' to '{}'", color_str, hsl_str);
-                BigColor::new(&hsl_str)
-            } else {
-                BigColor::new(color_str)
-            };
+            let color = BigColor::new(color_str);
             
             if color.is_valid() {
                 let converted = color.to(target_format);

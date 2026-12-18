@@ -72,6 +72,36 @@ impl Default for BigColor {
 }
 
 impl BigColor {
+    /// Opaque sRGB black.
+    pub const BLACK: Self = Self::from_oklch(0.0, 0.0, 0.0, 1.0);
+
+    /// Opaque sRGB white.
+    pub const WHITE: Self = Self::from_oklch(1.0, 0.0, 0.0, 1.0);
+
+    /// Returns whether two valid colors are within a tolerance of each other.
+    ///
+    /// The tolerance is an inclusive limit on both the Euclidean distance in
+    /// OKLab (where lightness runs from 0 to 1) and the absolute alpha
+    /// difference. Returns false for invalid colors or a negative or nonfinite
+    /// tolerance.
+    ///
+    /// ```
+    /// use bigcolor::BigColor;
+    ///
+    /// let background = BigColor::new("#fdfdfd");
+    /// assert!(background.approx_eq(&BigColor::WHITE, 0.01));
+    /// ```
+    pub fn approx_eq(&self, other: &Self, tolerance: f32) -> bool {
+        if !self.is_valid() || !other.is_valid() || !tolerance.is_finite() || tolerance < 0.0 {
+            return false;
+        }
+
+        let lhs = self.to_oklab();
+        let rhs = other.to_oklab();
+        let distance = (lhs.l - rhs.l).hypot(lhs.a - rhs.a).hypot(lhs.b - rhs.b);
+        distance <= tolerance && (lhs.alpha - rhs.alpha).abs() <= tolerance
+    }
+
     /// Create a new BigColor instance from various inputs
     pub fn new<T: Into<String>>(color: T) -> Self {
         let color_str = color.into();
@@ -149,31 +179,7 @@ impl BigColor {
 
     /// Returns the luminance value
     pub fn get_luminance(&self) -> f32 {
-        // Convert to sRGB and calculate standard luminance
-        let rgb = self.to_rgb();
-        let r_srgb = rgb.r as f32 / 255.0;
-        let g_srgb = rgb.g as f32 / 255.0;
-        let b_srgb = rgb.b as f32 / 255.0;
-
-        let r = if r_srgb <= 0.03928 {
-            r_srgb / 12.92
-        } else {
-            ((r_srgb + 0.055) / 1.055).powf(2.4)
-        };
-        
-        let g = if g_srgb <= 0.03928 {
-            g_srgb / 12.92
-        } else {
-            ((g_srgb + 0.055) / 1.055).powf(2.4)
-        };
-        
-        let b = if b_srgb <= 0.03928 {
-            b_srgb / 12.92
-        } else {
-            ((b_srgb + 0.055) / 1.055).powf(2.4)
-        };
-
-        0.2126 * r + 0.7152 * g + 0.0722 * b
+        accessibility::calculate_luminance(self)
     }
 
     /// Sets the alpha value
@@ -649,13 +655,13 @@ impl BigColor {
     }
     
     /// Creates a BigColor from OKLCH values directly
-    pub fn from_oklch(l: f32, c: f32, h: f32, a: f32) -> Self {
-        let oklch = OKLCH { l, c, h, alpha: a };
-        let mut color = BigColor::default();
-        color.oklch = oklch;
-        color.ok = true;
-        color.format = ColorFormat::OKLCH;
-        color
+    pub const fn from_oklch(l: f32, c: f32, h: f32, a: f32) -> Self {
+        Self {
+            oklch: OKLCH { l, c, h, alpha: a },
+            original_input: String::new(),
+            format: ColorFormat::OKLCH,
+            ok: true,
+        }
     }
     
     /// Creates a BigColor from a ratio
@@ -793,13 +799,7 @@ pub fn mix(color1: &BigColor, color2: &BigColor, amount: Option<f32>) -> BigColo
 
 /// Analyzes the readability between two colors
 pub fn readability(color1: &BigColor, color2: &BigColor) -> f32 {
-    let l1 = color1.get_luminance();
-    let l2 = color2.get_luminance();
-    
-    let max = l1.max(l2);
-    let min = l1.min(l2);
-    
-    (max + 0.05) / (min + 0.05)
+    get_contrast_ratio_impl(color1, color2)
 }
 
 /// WCAG2 parameters

@@ -161,6 +161,20 @@ fn convert_colors_in_text(text: &str, target_format: ColorFormat) -> String {
     result
 }
 
+#[cfg(test)]
+mod tests {
+    use super::{convert_colors_in_text, ColorFormat};
+
+    #[test]
+    fn bulk_conversion_handles_mixed_formats_and_preserves_surrounding_text() {
+        let input = "Border: #f00; fill: #00ff00; shadow: #0000ff88; text: rgb(255, 0, 0); accent: rgb(6%, 43%, 96%); focus: hsl(120, 100%, 50%); background: 0 0% 12%.";
+        assert_eq!(
+            convert_colors_in_text(input, ColorFormat::HEX8),
+            "Border: #ff0000ff; fill: #00ff00ff; shadow: #0000ff88; text: #ff0000ff; accent: #0f6ef5ff; focus: #00ff00ff; background: #1e1e1eff."
+        );
+    }
+}
+
 // Add after the ColorPreview struct
 #[derive(Properties, PartialEq)]
 struct ContrastPreviewProps {
@@ -627,34 +641,7 @@ pub fn app() -> Html {
         })
     };
     
-    // Add these new state variables
-    let contrast_input_color = use_state(|| String::from("#1a6ef5"));
     let contrast_intensity = use_state(|| 0.5);
-    let contrast_color = use_state(|| BigColor::new("#1a6ef5"));
-    let contrast_error = use_state(|| false);
-    
-    // Add new callbacks for contrast section
-    let on_contrast_color_change = {
-        let contrast_input_color = contrast_input_color.clone();
-        let contrast_color = contrast_color.clone();
-        let contrast_error = contrast_error.clone();
-        
-        Callback::from(move |e: InputEvent| {
-            if let Some(target) = e.target() {
-                let input: HtmlInputElement = target.dyn_into().unwrap();
-                let value = input.value();
-                contrast_input_color.set(value.clone());
-                
-                let new_color = BigColor::new(&value);
-                if new_color.is_valid() {
-                    contrast_color.set(new_color);
-                    contrast_error.set(false);
-                } else {
-                    contrast_error.set(true);
-                }
-            }
-        })
-    };
     
     let on_intensity_change = {
         let contrast_intensity = contrast_intensity.clone();
@@ -828,37 +815,10 @@ pub fn app() -> Html {
                             <section class="contrast-section">
                                 <h2 class="section-title">{"Contrast Color Explorer"}</h2>
                                 <p class="section-description">
-                                    {"Test contrast colors with different intensity levels. Find readable text colors for any background."}
+                                    {"Uses the color entered above as the background."}
                                 </p>
                                 
                                 <div class="contrast-controls">
-                                    <div class="input-group">
-                                        <label for="contrast-color-input">{"Base Color:"}</label>
-                                        <input
-                                            id="contrast-color-input"
-                                            type="text"
-                                            placeholder="Enter a color (e.g. #1a6ef5, rgb(255,0,0))"
-                                            value={(*contrast_input_color).clone()}
-                                            oninput={on_contrast_color_change}
-                                        />
-                                        {
-                                            if *contrast_error {
-                                                html! {
-                                                    <div class="error-message">
-                                                        { format!("'{}' is not a valid color format", *contrast_input_color) }
-                                                    </div>
-                                                }
-                                            } else {
-                                                html! {
-                                                    <div 
-                                                        class="color-sample" 
-                                                        style={format!("background-color: {}", (*contrast_color).to_rgb_string())}
-                                                    ></div>
-                                                }
-                                            }
-                                        }
-                                    </div>
-                                    
                                     <div class="input-group">
                                         <label for="intensity-slider">{"Contrast Intensity: "}{format!("{:.2}", *contrast_intensity)}</label>
                                         <input
@@ -877,18 +837,10 @@ pub fn app() -> Html {
                                     </div>
                                 </div>
                                 
-                                {
-                                    if !*contrast_error {
-                                        html! {
-                                            <ContrastPreview
-                                                color={(*contrast_color).clone()}
-                                                intensity={*contrast_intensity}
-                                            />
-                                        }
-                                    } else {
-                                        html! {}
-                                    }
-                                }
+                                <ContrastPreview
+                                    color={(*color).clone()}
+                                    intensity={*contrast_intensity}
+                                />
                             </section>
                         </>
                     }

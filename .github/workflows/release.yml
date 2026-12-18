@@ -39,7 +39,7 @@ jobs:
           target: wasm32-unknown-unknown
       
       - name: Run tests
-        run: cargo test
+        run: cargo test --workspace
 
   build:
     name: Build Demo App

@@ -2,7 +2,7 @@ use bigcolor::BigColor;
 use regex::Regex;
 
 fn main() {
-    let test_pattern = r"(?<!\S)(\d+)\s+(\d+)%\s+(\d+)%(?!\S)";
+    let test_pattern = r"\b(\d+)\s+(\d+)%\s+(\d+)%\B";
     let test_color = "0 0% 12%";
     
     // Test if the pattern matches
