@@ -55,13 +55,11 @@ pub fn get_contrast_color(color: &BigColor, intensity: f32) -> BigColor {
 /// - 7:1 is the enhanced minimum for normal text (AAA)
 /// - 4.5:1 is the enhanced minimum for large text (AAA)
 pub fn get_contrast_ratio(color1: &BigColor, color2: &BigColor) -> f32 {
-    // Calculate relative luminance for both colors
-    let l1 = color1.get_luminance();
-    let l2 = color2.get_luminance();
-    
-    // Calculate contrast ratio
-    let (lighter, darker) = if l1 > l2 { (l1, l2) } else { (l2, l1) };
-    (lighter + 0.05) / (darker + 0.05)
+    let l1 = f64::from(color1.get_luminance());
+    let l2 = f64::from(color2.get_luminance());
+
+    // Round only the final ratio so the white-on-black result is exactly 21.
+    ((l1.max(l2) + 0.05) / (l1.min(l2) + 0.05)) as f32
 }
 
 /// Calculate the relative luminance of a color

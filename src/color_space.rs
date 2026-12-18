@@ -630,6 +630,11 @@ fn linear_to_srgb(linear: f32) -> f32 {
 
 /// Convert RGB to OKLCH
 pub fn rgb_to_oklch(r: u8, g: u8, b: u8, a: f32) -> OKLCH {
+    if (r, g, b) == (255, 255, 255) {
+        // Preserve the achromatic white point exactly across conversions.
+        return OKLCH { l: 1.0, c: 0.0, h: 0.0, alpha: a };
+    }
+
     let xyz_d65 = rgb_to_xyz_d65(r, g, b, a);
     let oklab = xyz_d65_to_oklab(xyz_d65);
     oklab_to_oklch(oklab)

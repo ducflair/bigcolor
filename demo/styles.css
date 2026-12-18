@@ -468,7 +468,6 @@ input, select, textarea, button {
   flex-direction: column;
   gap: 10px;
   flex: 1;
-  min-width: 250px;
 }
 
 .input-group label {
@@ -476,28 +475,9 @@ input, select, textarea, button {
   color: var(--text-color);
 }
 
-.input-group input[type="text"] {
-  width: 100%;
-  padding: 10px;
-  font-size: 16px;
-  border: 1px solid var(--border-color);
-  border-radius: 0;
-  box-sizing: border-box;
-  background-color: var(--accent-color);
-  color: var(--text-color);
-  font-family: 'Courier New', Courier, monospace;
-}
-
 .input-group input[type="range"] {
   width: 100%;
   margin: 10px 0;
-}
-
-.color-sample {
-  height: 25px;
-  border-radius: 0;
-  border: 1px solid var(--border-color);
-  margin-top: 5px;
 }
 
 .info-section {

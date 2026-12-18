@@ -159,6 +159,12 @@ fn main() {
 - **OKLAB**: `oklab(l%, a, b)`
 - **OKLCH**: `oklch(l%, c, h)`
 
+## Running Examples and Tests
+
+The programs in `examples/` print conversion results. Run a specific example with
+`cargo run --example cmyk_round_trip` or `cargo run --example peniko_interop`.
+Run the automated checks with `cargo test --workspace`.
+
 ## Running the Demo
 
 The project includes a web-based demo that showcases all of BigColor's capabilities:

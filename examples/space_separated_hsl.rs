@@ -3,7 +3,7 @@ use bigcolor::BigColor;
 fn main() {
     // Test space-separated HSL format
     let test_color = "0 0% 12%";
-    let color = BigColor::new(&format!("hsl({}, {}%, {}%)", 0, 0, 12));
+    let color = BigColor::new(test_color);
     
     println!("Testing space-separated HSL format: '{}'", test_color);
     println!("Converted to HSL string: {}", color.to_hsl_string());
