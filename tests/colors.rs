@@ -116,11 +116,9 @@ fn cmyk_round_trips_primary_secondary_and_neutral_colors() {
 
 #[test]
 fn peniko_conversion_round_trips_rgba() {
-    let peniko = bigcolor::peniko::Color::from_rgba8(26, 110, 245, 128);
+    let peniko = peniko::Color::from_rgba8(26, 110, 245, 128);
     let color = bigcolor::conversion::from_peniko_color(&peniko);
     assert_eq!(color.to_hex8_string(false), "#1a6ef580");
-    assert_eq!(
-        bigcolor::conversion::to_peniko_color(&color).to_rgba8(),
-        peniko.to_rgba8()
-    );
+    let round_trip: peniko::Color = bigcolor::conversion::to_peniko_color(&color);
+    assert_eq!(round_trip.to_rgba8(), peniko.to_rgba8());
 }

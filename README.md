@@ -129,6 +129,10 @@ fn main() {
 
 ## Peniko Integration
 
+The conversion functions use `bigcolor::color::AlphaColor<bigcolor::color::Srgb>`.
+For `peniko::Color`, add `peniko` 0.4 as a direct dependency and import it from
+`peniko`. Imports through `bigcolor::peniko` produce an unresolved-import error.
+
 ```rust
 use bigcolor::{BigColor, conversion};
 use peniko::Color as PenikoColor;
