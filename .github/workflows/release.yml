@@ -80,7 +80,7 @@ jobs:
       - name: Install Trunk
         uses: jetli/trunk-action@v0.4.0
         with:
-          version: 'latest'
+          version: 'v0.22.2'
       
       - name: Install Rust Toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -90,6 +90,7 @@ jobs:
       - name: Build Demo App
         run: |
           cd demo
+          trunk --version
           RUSTFLAGS='--cfg getrandom_backend="wasm_js"' trunk build --public-url "/bigcolor" --release --locked
       
       - name: Setup Pages
